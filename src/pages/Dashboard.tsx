@@ -2695,20 +2695,36 @@ export default function Dashboard() {
                       bg: 'bg-amber-50',
                     },
                     {
-                      label: 'Completed Bills',
-                      helper: 'POS + manual bills',
-                      value: String(analytics.completedOrders),
-                      icon: <Trophy size={16} />,
-                      color: 'text-emerald-500',
-                      bg: 'bg-emerald-50',
-                    },
-                    {
                       label: 'Offline Revenue',
                       helper: 'Walk-in POS sales',
                       value: formatCurrency(analytics.posRevenue),
                       icon: <RMIcon size={16} />,
                       color: 'text-gray-500',
                       bg: 'bg-gray-50',
+                    },
+                    {
+                      label: 'Online Revenue',
+                      helper: 'Completed online bills',
+                      value: formatCurrency(analytics.onlinePosRevenue),
+                      icon: <RMIcon size={16} />,
+                      color: 'text-blue-500',
+                      bg: 'bg-blue-50',
+                    },
+                    {
+                      label: 'Manual Revenue',
+                      helper: 'Manually entered bills',
+                      value: formatCurrency(analytics.manualRevenue),
+                      icon: <Receipt size={16} />,
+                      color: 'text-violet-500',
+                      bg: 'bg-violet-50',
+                    },
+                    {
+                      label: 'Completed Bills',
+                      helper: 'POS + manual bills',
+                      value: String(analytics.completedOrders),
+                      icon: <Trophy size={16} />,
+                      color: 'text-emerald-500',
+                      bg: 'bg-emerald-50',
                     },
                     {
                       label: 'Total Offline Bills',
@@ -2743,6 +2759,14 @@ export default function Dashboard() {
                       bg: 'bg-emerald-50',
                     },
                     {
+                      label: 'Top Product',
+                      helper: 'Most sold item',
+                      value: analytics.bestProduct || 'No sales yet',
+                      icon: <Trophy size={16} />,
+                      color: 'text-gray-500',
+                      bg: 'bg-gray-50',
+                    },
+                    {
                       label: 'Cash Collected',
                       helper: 'Cash incl. split payments',
                       value: formatCurrency(analytics.cashCollected),
@@ -2774,14 +2798,6 @@ export default function Dashboard() {
                       color: 'text-gray-500',
                       bg: 'bg-gray-50',
                     }] : []),
-                    {
-                      label: 'Top Product',
-                      helper: 'Most sold item',
-                      value: analytics.bestProduct || 'No sales yet',
-                      icon: <Trophy size={16} />,
-                      color: 'text-gray-500',
-                      bg: 'bg-gray-50',
-                    },
                   ].map((card, index) => (
                     <div key={index} className="bg-white rounded-card border border-borderLight p-5 sm:p-5 shadow-soft flex flex-col justify-between hover:shadow-md transition-shadow">
                       <div>
