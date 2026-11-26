@@ -486,9 +486,10 @@ export default function Dashboard() {
       .filter(o => normalizeOrderType(o.order_type) !== 'online_request')
     // Channel is determined by order_mode. Older orders can use a different
     // order_type, so requiring exactly `pos_sale` hides valid online bills.
-    const offlinePOS  = billableCompleted.filter(o => normalizeOrderMode(o.order_mode) === 'offline' && normalizeOrderType(o.order_type) !== 'manual_sale')
+    const offlinePOS  = billableCompleted.filter(o => normalizeOrderMode(o.order_mode) === 'offline' && normalizeOrderType(o.order_type) !== 'manual_sale' && normalizeOrderType(o.order_type) !== 'advance_order')
     const onlinePOS   = billableCompleted.filter(o => normalizeOrderMode(o.order_mode) === 'online')
     const manualSales = billableCompleted.filter(o => normalizeOrderType(o.order_type) === 'manual_sale')
+    const advanceSales = billableCompleted.filter(o => normalizeOrderType(o.order_type) === 'advance_order')
 
     // Revenue (WhatsApp never included)
     const completedRevenue   = billableCompleted.reduce((s, o) => s + getOrderTotal(o), 0)
@@ -496,6 +497,7 @@ export default function Dashboard() {
     const posRevenue         = offlinePOS.reduce((s, o) => s + getOrderTotal(o), 0)
     const onlinePosRevenue   = onlinePOS.reduce((s, o) => s + getOrderTotal(o), 0)
     const manualRevenue      = manualSales.reduce((s, o) => s + getOrderTotal(o), 0)
+    const advanceRevenue     = advanceSales.reduce((s, o) => s + getOrderTotal(o), 0)
 
     // Money collected per channel (split payments are counted by their cash / QR / card parts)
     const collected = billableCompleted.reduce((acc, o) => {
@@ -841,6 +843,7 @@ export default function Dashboard() {
       cardCollected: collected.card,
       otherCollected: collected.other,
       onlinePosRevenue,
+      advanceRevenue,
       // Keep the bill count separate from revenue so the TOTAL ONLINE BILLS
       // card stays visible and always reflects the current completed orders.
       onlineBillCount: onlinePOS.length,
@@ -2695,20 +2698,36 @@ export default function Dashboard() {
                       bg: 'bg-amber-50',
                     },
                     {
+                      label: 'Offline Revenue',
+                      helper: 'Walk-in POS sales',
+                      value: formatCurrency(analytics.posRevenue),
+                      icon: <RMIcon size={16} />,
+                      color: 'text-cyan-500',
+                      bg: 'bg-cyan-50',
+                    },
+                    {
+                      label: 'Online Revenue',
+                      helper: 'Online POS sales',
+                      value: formatCurrency(analytics.onlinePosRevenue),
+                      icon: <RMIcon size={16} />,
+                      color: 'text-sky-500',
+                      bg: 'bg-sky-50',
+                    },
+                    {
+                      label: 'Advance Orders Revenue',
+                      helper: 'Completed advance / custom orders',
+                      value: formatCurrency(analytics.advanceRevenue),
+                      icon: <Receipt size={16} />,
+                      color: 'text-violet-500',
+                      bg: 'bg-violet-50',
+                    },
+                    {
                       label: 'Completed Bills',
                       helper: 'POS + manual bills',
                       value: String(analytics.completedOrders),
                       icon: <Trophy size={16} />,
                       color: 'text-emerald-500',
                       bg: 'bg-emerald-50',
-                    },
-                    {
-                      label: 'Offline Revenue',
-                      helper: 'Walk-in POS sales',
-                      value: formatCurrency(analytics.posRevenue),
-                      icon: <RMIcon size={16} />,
-                      color: 'text-gray-500',
-                      bg: 'bg-gray-50',
                     },
                     {
                       label: 'Total Offline Bills',
@@ -2723,16 +2742,16 @@ export default function Dashboard() {
                       helper: 'Live completed online bills',
                       value: String(analytics.onlineBillCount),
                       icon: <Box size={16} />,
-                      color: 'text-gray-500',
-                      bg: 'bg-gray-50',
+                      color: 'text-blue-500',
+                      bg: 'bg-blue-50',
                     },
                     {
                       label: 'Total Items Sold',
                       helper: 'From completed bills',
                       value: String(Math.round(analytics.totalProductsSold)),
                       icon: <Box size={16} />,
-                      color: 'text-gray-500',
-                      bg: 'bg-gray-50',
+                      color: 'text-purple-500',
+                      bg: 'bg-purple-50',
                     },
                     {
                       label: 'Average Revenue Per Bill',
@@ -2747,24 +2766,8 @@ export default function Dashboard() {
                       helper: 'Most sold item',
                       value: analytics.bestProduct || 'No sales yet',
                       icon: <Trophy size={16} />,
-                      color: 'text-gray-500',
-                      bg: 'bg-gray-50',
-                    },
-                    {
-                      label: 'Online Revenue',
-                      helper: 'Completed online bills',
-                      value: formatCurrency(analytics.onlinePosRevenue),
-                      icon: <RMIcon size={16} />,
-                      color: 'text-blue-500',
-                      bg: 'bg-blue-50',
-                    },
-                    {
-                      label: 'Monthly Revenue',
-                      helper: 'Completed sales this month',
-                      value: formatCurrency(analytics.monthlyRevenue),
-                      icon: <TrendingUp size={16} />,
-                      color: 'text-violet-500',
-                      bg: 'bg-violet-50',
+                      color: 'text-pink-500',
+                      bg: 'bg-pink-50',
                     },
                     {
                       label: 'Cash Collected',
@@ -2799,7 +2802,7 @@ export default function Dashboard() {
                       bg: 'bg-gray-50',
                     }] : []),
                   ].map((card, index) => (
-                    <div key={index} className="bg-white rounded-card border border-borderLight p-5 sm:p-5 shadow-soft flex flex-col justify-between hover:shadow-md transition-shadow">
+                    <div key={index} className="bg-white rounded-card border border-borderLight p-5 sm:p-5 shadow-soft h-full min-h-[148px] flex flex-col justify-between hover:shadow-md transition-shadow">
                       <div>
                         <div className="flex items-start justify-between gap-2 mb-3">
                           <p className="text-[11px] font-bold text-[#111111]">{card.label}</p>
