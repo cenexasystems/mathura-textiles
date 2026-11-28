@@ -2715,7 +2715,7 @@ export default function Dashboard() {
                     },
                     {
                       label: 'Advance Orders Revenue',
-                      helper: 'Completed advance / custom orders',
+                      helper: 'Completed advance orders',
                       value: formatCurrency(analytics.advanceRevenue),
                       icon: <Receipt size={16} />,
                       color: 'text-violet-500',
